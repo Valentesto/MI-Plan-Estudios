@@ -8,6 +8,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Instrument+Sans:wght@400;600&display=swap">
 <style>
+/* ========================================================================== */
+/* ESTILOS: diseño general, componentes, estados y adaptación a pantallas.     */
+/* ========================================================================== */
 :root{color-scheme:light;--bg:#F6FFEA;--tx:#111;--peach:#FFDE96;--coral:#FA855A;--red:#C93638;--sky:#62C4DA;--card:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -93,7 +96,7 @@ body.nbo #nb{display:block}
 #ft{margin:24px 0 8px;border-top:3px solid #111;padding-top:10px}#ft:empty{display:none}
 #ft .fl{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .fi{background:#fff;border:2px solid #1113;border-radius:10px;padding:6px 10px;font-size:12.5px}
-/* paleta crema y marrón */
+/* Tema visual: paleta crema y marrón; estas variables personalizan el diseño. */
 :root{--bg:#FCEDD0;--tx:#4A2E0E;--br:#8B5A24;--card:#FFF7E8;--sky:#ABDBD1;--peach:#D2DB63;--red:#7B52E0;--menta:#ABDBD1;--coral:#F2835A;--lima:#D2DB63;--amb:#F6B76A;--vio:#A27EF8;--vio2:#7B52E0;--rosa:#EE85C9}
 .yrs{border-top-color:#8B5A2455}
 .o{border-color:var(--br)}.o.f{background:linear-gradient(90deg,var(--coral) 50%,var(--br) 50%)}.o.p{background:#E8D6B4;border-color:#C9B28A}.o.d{background:var(--card);border:2px dashed var(--br)}
@@ -123,14 +126,25 @@ details.mn{border:2px solid var(--br);border-radius:10px;margin:8px 0;background
 details.mn>summary{cursor:pointer;padding:8px 12px;font-weight:600}
 details.mn>.ogrid{padding:0 10px 10px;margin-top:0}
 .mn2 h2{margin:18px 0 0}
-</style></head><body><div class="w">
+</style>
+</head>
+<body>
+<!-- Interfaz principal: resumen, leyenda, navegación y vistas del plan. -->
+<div class="w">
+<!-- Acceso a la configuración y encabezado con el avance total. -->
 <div class="cfgrow"><button id="cfg">⚙ Configuración</button></div>
 <div class="top"><div><h1 id="h1"></h1><p class="sub" id="sb"></p></div><div style="text-align:right"><div class="pct" id="pc"></div><div class="hint">de la carrera</div></div></div>
+<!-- Resumen visual por año y leyenda de los estados de las materias. -->
 <div class="yrs" id="yrs"></div><div class="leg" id="lg"></div>
+<!-- Pestañas que alternan entre mapa, grilla, optativas y anotador. -->
 <div class="tabs"><button data-v="map" aria-pressed="true">Mapa</button><button data-v="grid" aria-pressed="false">Grilla</button><button data-v="opt" aria-pressed="false">Minors/Optativas</button><button id="tbn" aria-pressed="false">Notas</button></div><div id="cp"><button class="b2" id="exp">⬇ Exportar mis datos</button> <button class="b2" id="imp">⬆ Importar</button><input type="file" id="fi" accept=".json,application/json" hidden><div class="hint" id="msg"></div></div>
+<!-- Instrucciones y espacios que JavaScript completa según la vista activa. -->
 <p class="hint">Pasá el cursor por una materia para ver su camino. Tocá "Estado" para elegirlo. Borde punteado: disponible para cursar.</p>
 <div id="app"></div><div id="ft"></div></div><aside id="nb" aria-label="Anotador"></aside><div id="menu"></div>
 <script>
+/* ========================================================================== */
+/* DATOS DEL PLAN: código, nombre, horas, año, cuatrimestre y correlativas.    */
+/* ========================================================================== */
 const C=[
 ["3.4.069","Fundamentos de Informática",68,1,1,[]],["3.4.164","Sistemas de Información I",68,1,1,[]],["2.1.002","Pensamiento Crítico y Comunicación",68,1,1,[]],["3.4.043","Teoría de Sistemas",68,1,1,[]],["3.1.050","Elementos de Álgebra y Geometría",85,1,1,[]],
 ["3.4.071","Programación I",68,1,2,["3.4.069"]],["3.3.121","Sistemas de Representación",34,1,2,[]],["3.2.178","Fundamentos de Química",68,1,2,[]],["3.4.072","Arquitectura de Computadores",68,1,2,[]],["3.1.024","Matemática Discreta",68,1,2,[]],["3.1.051","Álgebra",85,1,2,["3.1.050"]],
@@ -142,10 +156,13 @@ const C=[
 ["OPT1","Optativa I",68,4,2,[]],["3.4.218","Desarrollo de Aplicaciones II",168,4,2,["3.4.082","3.4.210"]],["3.4.086","Evaluación de Proyectos Informáticos",68,4,2,["3.1.049"]],["3.4.096","Inteligencia Artificial",68,4,2,["3.1.056"]],["3.4.219","Tecnología y Medio Ambiente",68,4,2,[]],["PPS06","Práctica Profesional Supervisada",200,4,2,[]],
 ["OPT2","Optativa II",68,5,1,[]],["3.4.094","Arquitectura de Aplicaciones",68,5,1,["3.4.207"]],["3.4.220","Tendencias Tecnológicas",68,5,1,[]],["3.4.100","Proyecto Final de Ingeniería en Informática",300,5,1,[]],["3.4.098","Calidad de Software",68,5,1,["3.4.214"]],
 ["OPT3","Optativa III",68,5,2,[]],["3.4.221","Negocios Tecnológicos",68,5,2,[]],["3.4.135","Tecnología e Innovación",68,5,2,[]],["2.3.056","Derecho Informático",68,5,2,[]]];
+/* M indexa materias por código; K indexa qué materias dependen de cada una. */
 const M={},K={};C.forEach(c=>{M[c[0]]=c;K[c[0]]=[]});C.forEach(c=>c[5].forEach(p=>K[p].push(c[0])));
+/* Estados y notas de ejemplo que se muestran en la primera carga. */
 const S={"2.1.002":"a","2.4.216":"a","3.1.024":"a","3.1.050":"f","3.2.178":"a","3.3.121":"a","3.4.043":"a","3.4.069":"a","3.4.071":"a","3.4.072":"a","3.4.074":"f","3.4.078":"f","3.4.164":"a","3.4.207":"a","3.4.208":"f","3.4.209":"a","3.4.214":"f"};
 const N={"3.4.069":5,"3.4.164":8,"2.1.002":7,"3.4.043":9,"3.4.071":7,"3.3.121":7,"3.2.178":4,"3.4.072":7,"3.1.024":4,"3.4.207":9,"3.4.209":6,"2.4.216":8};
 
+/* Catálogo de optativas: cada fila usa código|nombre|correlativas. */
 const OC=`1.1.030|DIRECCIÓN DE EMPRESAS|
 1.1.031|DESARROLLO GERENCIAL|1.1.030
 1.1.082|PLANEAMIENTO Y CONTROL DE GESTIÓN|1.1.031
@@ -226,6 +243,7 @@ const OC=`1.1.030|DIRECCIÓN DE EMPRESAS|
 V1.1.146|CONSULTORÍA|
 V2.3.003|OBLIGACIONES Y CONTRATOS|2.3.001
 V3.1.017|PROGRAMACIÓN OPERATIVA|`.trim().split("\n").map(l=>l.split("|"));
+/* Normalización de nombres y catálogo de materias agrupadas en minors. */
 const SM=new Set("de del la las el los y e en para a al o".split(" ")),UP=new Set("i ii iii ux moba fps".split(" "));
 const fix=t=>t.toLowerCase().replace(/[^\s:,.]+/g,(w,i)=>UP.has(w)?w.toUpperCase():i>0&&SM.has(w)?w:w[0].toUpperCase()+w.slice(1));
 const O={};OC.forEach(a=>O[a[0]]={n:fix(a[1]),p:a[2]?a[2].split(","):[]});
@@ -234,10 +252,13 @@ const oname=c=>O[c]?O[c].n:"";
 const dn=c=>M[c][1]+(c.startsWith("OPT")&&ON[c]&&O[ON[c]]?" · "+oname(ON[c]):"");
 let oq="";
 const MN={"Biotecnología":"3.2.071 3.2.082 3.2.083 3.2.088 3.2.181","Comunicación digital":"2.8.042 4.3.014 4.3.016 4.3.027 4.3.040 4.8.130","Deportes electrónicos (e-sports)":"2.8.109 2.8.165 2.8.167 4.3.016 4.3.043","Derecho informático":"2.3.001 2.3.003 2.3.015 2.3.069 2.3.087 2.3.174","Desarrollo gerencial":"1.1.030 1.1.031 1.1.082 1.4.044 1.4.076","Electrónica":"3.3.067 3.3.068 3.3.069 3.3.124 3.3.125 3.3.126","Embebidos":"3.3.060 3.3.061 3.3.068 3.3.127","Emprendedurismo":"1.1.096 1.2.080 2.6.076 V1.1.146 V2.3.003","Gobierno digital":"2.1.149 2.1.153 2.1.154 2.5.011","Mecatrónica e Industria 4.0":"3.1.021 3.3.064 3.3.075 3.3.101 3.3.104 3.3.111","Medios digitales y entretenimiento":"2.6.055 2.8.038 4.8.001 4.8.070 4.8.082 4.8.087","Salud":"1.1.151 1.1.157 1.1.158 1.4.114 2.3.118 3.1.042 V3.1.017","Sistemas digitales":"3.3.060 3.3.061 3.3.068 3.3.127","Tecnología agropecuaria":"3.2.066 3.5.005 3.5.009 3.5.010 3.5.014"};
+/* Estado de búsqueda y registro de las secciones de minors abiertas. */
 let opn=new Set();
 const app=document.getElementById("app");
+/* Genera la tarjeta de una optativa con su botón para asignarla. */
 function oc(c){const o=O[c],a=["OPT1","OPT2","OPT3"].find(s=>ON[s]==c),t=(c+" "+o.n).toLowerCase();
 return `<div class="card ${a?"c":""}" data-o="${c}" data-t="${t}" style="${t.includes(oq)?"":"display:none"}"><div class="r"><span class="nm">${o.n}</span><button class="pill" data-pick="${c}">${a?M[a][1]:"Elegir"} ▾</button></div><div class="mt">${c} · 68 hs · ${o.p.length?"Corr.: "+o.p.map(p=>p+" "+(O[p]?O[p].n:M[p]?M[p][1]:"")).join(", "):"Sin correlativas"}</div></div>`}
+/* Construye la vista de optativas: espacios elegidos, búsqueda y grupos. */
 function opt(){const sl=["OPT1","OPT2","OPT3"],used=new Set();
 let h='<div class="oslots">'+sl.map(s=>`<div class="card ${ON[s]?"c":""}"><div class="nm">${M[s][1]}</div><div class="mt">${ON[s]&&O[ON[s]]?oname(ON[s])+" · "+ON[s]:"Sin elegir"}</div></div>`).join("")+`</div><input id="os" type="search" placeholder="Buscar por nombre o código…" value="${oq}">`;
 Object.keys(MN).forEach(k=>{const l=MN[k].split(" ");l.forEach(c=>used.add(c));const n=l.filter(c=>sl.some(s=>ON[s]==c)).length;
@@ -247,7 +268,9 @@ function applyOq(){app.querySelectorAll("details.mn").forEach(d=>{const v=[...d.
 const r=app.querySelector(".mn2");if(r)r.style.display=[...r.querySelectorAll("[data-o]")].some(x=>x.style.display!="none")?"":"none"}
 app.addEventListener("click",e=>{const s=e.target.closest("details.mn>summary");if(!s)return;const d=s.parentElement;setTimeout(()=>{d.open?opn.add(d.dataset.m):opn.delete(d.dataset.m)},0)});
 
+/* Recupera del navegador los estados que el usuario guardó previamente. */
 try{Object.assign(S,JSON.parse(localStorage.getItem("plan1621b")||"{}"))}catch(e){}
+/* Traducciones de estado y reglas de disponibilidad/correlatividad. */
 const LB={a:"Aprobada",f:"Pend. de final",c:"Cursando",p:"Pendiente"};
 const st=c=>S[c]||"p";
 const sp=c=>c.startsWith("OPT")||c=="PPS06"||c=="3.4.100";
@@ -257,7 +280,11 @@ const walk=(c,m,s=new Set)=>{(m[c]||[]).forEach(x=>{if(!s.has(x)){s.add(x);walk(
 const PR=Object.fromEntries(C.map(c=>[c[0],c[5]]));
 const rel=c=>new Set([c,...walk(c,PR),...walk(c,K)]);
 const code=c=>c.startsWith("OPT")?"":c;
+/* Plantilla de cada tarjeta de materia y el control para cambiar su estado. */
 const card=c=>{const m=M[c],k=st(c),sx=c.startsWith("OPT")?" · Optativa":c=="PPS06"||c=="3.4.100"?" · Hab. especial":"";return `<div class="card ${k} ${avail(c)?"d":""} ${c.startsWith("OPT")?"x":""}" data-c="${c}"><div class="r"><span class="nm">${dn(c)}</span><button class="pill" data-st="${c}">${LB[k]}${N[c]&&k=="a"?" · "+N[c]:""} ▾</button></div><div class="mt">${code(c)}${code(c)?" · ":""}${m[2]} hs${m[5].length?" · Corr.: "+m[5].join(", "):""}${sx}</div></div>`};
+/* ========================================================================== */
+/* VISTAS: resumen de avance, mapa de correlativas y grilla por cuatrimestre. */
+/* ========================================================================== */
 const tl=(t,s,l,big)=>`<div class="ttl ${big?"big":""}"><span>${t}<br><small>${s}</small></span><span>${l.filter(c=>st(c[0])=="a").length} de ${l.length} materias aprobadas</span></div>`;
 const T1=()=>C.filter(c=>c[3]<3||c[3]==3&&c[4]==1);
 function summary(){const n={a:0,f:0,c:0,p:0,d:0};C.forEach(c=>{n[st(c[0])]++;if(avail(c[0]))n.d++});
@@ -279,17 +306,20 @@ function grid(){let h="";for(let y=1;y<=5;y++){h+=`<details class="yr" open><sum
 for(let q=1;q<=2;q++)h+=`<div class="col"><h3>${q}.º cuatrimestre</h3>${C.filter(c=>c[3]==y&&c[4]==q).map(c=>card(c[0])).join("")}</div>`;
 h+="</div>";if(y==3)h+=tl("Título intermedio: Analista en Informática","Al completar 3.º año, 1.er cuatrimestre",T1());
 if(y==5)h+=tl("Título: Ingeniero en Informática","Al completar todo el plan",C,1);h+="</details>"}return h}
+/* Dibuja las conexiones entre correlativas cuando se muestra el mapa. */
 let view="map";
 function edges(){const mp=document.getElementById("mp");if(!mp)return;const sv=document.getElementById("sv"),b=mp.getBoundingClientRect();let d="";
 C.forEach(c=>c[5].forEach(p=>{const A=mp.querySelector(`[data-c="${p}"]`),B=mp.querySelector(`[data-c="${c[0]}"]`);if(!A||!B)return;
 const r=A.getBoundingClientRect(),s=B.getBoundingClientRect(),x1=r.right-b.left,y1=r.top+r.height/2-b.top,x2=s.left-b.left,y2=s.top+s.height/2-b.top,k=Math.max(30,(x2-x1)/2);
 d+=`<path class="e" data-a="${p}" data-b="${c[0]}" d="M${x1},${y1} C${x1+k},${y1} ${x2-k},${y2} ${x2},${y2}"/>`}));sv.innerHTML=d}
+/* Actualiza el contenido visible y el resumen luego de cada cambio. */
 function render(){app.innerHTML=view=="map"?map():view=="opt"?opt():grid();summary();if(view=="opt")applyOq();if(view=="map")requestAnimationFrame(edges)}
 function focus(c){document.body.classList.toggle("focus",!!c);if(!c)return;const r=rel(c);
 app.querySelectorAll(".card").forEach(e=>{const k=e.dataset.c;e.classList.toggle("on",r.has(k));e.classList.toggle("me",k==c)});
 app.querySelectorAll("path.e").forEach(e=>e.classList.toggle("hot",r.has(e.dataset.a)&&r.has(e.dataset.b)))}
 app.addEventListener("mouseover",e=>{const t=e.target.closest(".card");focus(t?t.dataset.c:null)});
 app.addEventListener("mouseleave",()=>focus(null));
+/* INTERACCIONES: resaltado, menús de estado y cambio entre vistas. */
 const menu=document.getElementById("menu");let cur=null;
 app.addEventListener("click",e=>{const p=e.target.closest("[data-st]");if(!p)return;e.stopPropagation();cur=p.dataset.st;
 menu.innerHTML=Object.keys(LB).map(k=>`<button data-k="${k}" class="${st(cur)==k?"cur":""}"><i class="o ${k}"></i>${LB[k]}</button>`).join("");
@@ -299,6 +329,7 @@ document.addEventListener("click",()=>menu.style.display="none");
 document.addEventListener("keydown",e=>{if(e.key=="Escape")menu.style.display="none"});
 document.querySelectorAll(".tabs [data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll(".tabs [data-v]").forEach(x=>x.setAttribute("aria-pressed",x==b));focus(null);render()});
 addEventListener("resize",()=>{if(view=="map")edges()});
+/* ANOTADOR: períodos disponibles, selección de materias y datos persistidos. */
 const SL={v:"Verano inicio de año",1:"1.er cuatrimestre",mri1:"MRI 1.er cuatrimestre",2:"2.º cuatrimestre",mri2:"MRI 2.º cuatrimestre"},SO=["v","1","mri1","2","mri2"];
 let P={},CF={nb:false},py=2027,ps="1";
 try{P=JSON.parse(localStorage.getItem("plan1621p")||"{}");CF=Object.assign(CF,JSON.parse(localStorage.getItem("plan1621cf")||"{}"))}catch(e){}
@@ -339,6 +370,7 @@ nb.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
 if(t.id=="nbx"){CF.nb=false;sv();nbv()}
 else if(t.dataset.rm!==undefined){P[key()].splice(+t.dataset.rm,1);sv();nbr();ftr()}
 else if(t.dataset.go){[py,ps]=t.dataset.go.split("|");py=+py;nbr()}});
+/* IMPORTAR / EXPORTAR: copia de seguridad de estados, notas y planificación. */
 const msg=t=>document.getElementById("msg").textContent=t;
 document.getElementById("exp").onclick=()=>{const d={app:"plan-1621",version:1,exportedAt:new Date().toISOString(),states:S,notas:N,planner:P,optNames:ON};
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:"application/json"}));a.download="mi-plan-1621-datos.json";document.body.appendChild(a);a.click();a.remove();msg("Archivo descargado.")};
