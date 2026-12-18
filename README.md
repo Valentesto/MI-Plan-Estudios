@@ -1,81 +1,90 @@
 # Mi plan 1621
 
-Pequeña aplicación web para seguir el avance personal en el plan 1621 de Ingeniería en Informática. Permite marcar el estado de las materias, consultar correlatividades, elegir optativas y organizar un recorrido tentativo por períodos.
+Aplicación web estática para seguir el avance personal en el plan 1621 de Ingeniería en Informática. Permite registrar el estado de las materias, consultar correlatividades, elegir optativas y organizar un recorrido tentativo por períodos.
 
-## Qué incluye
+## Funcionalidades
 
 - **Resumen del avance:** materias aprobadas, porcentaje de la carrera y estados agrupados por año.
-- **Mapa:** materias ordenadas por año y cuatrimestre. Al pasar el cursor sobre una materia se destacan sus correlativas anteriores y posteriores.
-- **Grilla:** la misma información en una presentación compacta, agrupada por año.
+- **Mapa y grilla:** materias ordenadas por año y cuatrimestre. En el mapa, al pasar el cursor por una materia se destacan sus correlativas anteriores y posteriores.
 - **Estados de cursada:** aprobada, pendiente de final, cursando o pendiente. El borde punteado identifica materias disponibles según las correlativas registradas.
 - **Títulos:** referencia visual a los hitos de Analista en Informática e Ingeniero en Informática.
-- **Minors y optativas:** búsqueda de materias optativas, organizadas en grupos temáticos, y selección de hasta tres para los espacios Optativa I, II y III.
-- **Anotador:** planificación de materias por año y período. Muestra el total de materias y horas anotadas.
-- **Importación y exportación:** permite descargar un archivo JSON con los datos personales de la aplicación y restaurarlos después.
+- **Minors y optativas:** búsqueda de materias optativas agrupadas por temática y selección para los espacios Optativa I, II y III.
+- **Notas:** planificación de materias por año y período, con totales de materias y horas.
+- **Importación y exportación:** descarga y recuperación de un archivo JSON con los datos personales de la aplicación.
 
 ## Cómo abrirlo
 
-Es un proyecto estático: no necesita instalar dependencias, compilar ni configurar un servidor de aplicación.
+Es un proyecto estático: no requiere dependencias, compilación ni un servidor de aplicación.
 
 1. Descargá o cloná el repositorio.
 2. Abrí `index.html` en un navegador moderno.
 
-Para servirlo localmente por HTTP, también podés iniciar un servidor estático desde la carpeta del proyecto; por ejemplo, con Python:
+También podés iniciar un servidor estático desde la carpeta del proyecto:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Después, abrí `http://localhost:8000` en el navegador. La tipografía personalizada se carga desde Google Fonts cuando hay conexión a Internet; si no, se usan tipografías alternativas del sistema.
+Luego abrí `http://localhost:8000`. La tipografía personalizada se carga desde Google Fonts cuando hay conexión a Internet; sin conexión se usan tipografías alternativas del sistema.
 
 ## Uso
 
-1. Elegí **Estado** en una materia para cambiar su situación.
-2. Usá el mapa o la grilla para explorar el plan y las correlatividades.
-3. En **Minors/Optativas**, buscá por nombre o código y asigná una materia a uno de los tres espacios optativos.
-4. En **Notas**, elegí un año y un período y agregá materias para armar una planificación tentativa. El anotador permite quitar materias y recorrer los períodos con datos.
-5. Abrí **Configuración** para exportar los datos a un archivo o importar una copia anterior.
+1. En el mapa o la grilla, elegí el estado de una materia desde su botón.
+2. Explorá las correlatividades pasando el cursor por una materia en el mapa.
+3. En **Minors/Optativas**, buscá por nombre o código y asigná materias a los tres espacios optativos.
+4. Abrí **Notas**, elegí un año y período y agregá materias a tu planificación tentativa.
+5. Desde **Configuración**, exportá tus datos o importá una copia anterior.
 
-Los estados y la planificación representan el seguimiento personal en la aplicación; no verifican la situación académica oficial ni reemplazan el plan publicado por la institución.
+El seguimiento es personal y no verifica la situación académica oficial ni reemplaza el plan publicado por la institución.
 
 ## Datos y privacidad
 
-La aplicación no usa un servidor ni una base de datos propia. Guarda los cambios en el almacenamiento local (`localStorage`) del navegador y del origen desde el que se abrió. Por eso:
+La aplicación no utiliza un servidor ni una base de datos propia. Guarda los cambios en el almacenamiento local (`localStorage`) del navegador y del origen desde el que se abrió. Por eso, los datos no se sincronizan entre navegadores o dispositivos y podrían perderse al borrar los datos del sitio. El navegador también puede tratar como almacenamientos separados el archivo local y una dirección HTTP.
 
-- Los datos no se sincronizan entre navegadores o dispositivos.
-- Borrar los datos del sitio en el navegador puede eliminarlos.
-- Si se abre el mismo archivo desde ubicaciones u orígenes distintos, el navegador puede tratar cada uno como un almacenamiento separado.
-- Para conservar o trasladar el progreso, usá **Exportar mis datos** y guardá el JSON en un lugar seguro. **Importar** carga el archivo exportado desde esta aplicación.
+Para conservar o trasladar el progreso, usá **Exportar mis datos** y guardá el JSON en un lugar seguro. El archivo incluye estados, notas, optativas seleccionadas y planificación por período; no envía información a un servicio remoto.
 
-El archivo exportado puede contener estados de materias, notas, nombres de optativas seleccionadas y la planificación por período. No incluye datos enviados a un servicio remoto.
+## Estructura del proyecto
 
-## Archivos del proyecto
+```text
+.
+├── index.html              # Estructura de la interfaz y carga de módulos
+├── manifest.webmanifest    # Metadatos para navegadores compatibles
+├── css/
+│   └── styles.css          # Estilos
+├── js/
+│   ├── data.js             # Plan, estados y notas iniciales, optativas y minors
+│   ├── state.js            # Estado de materias y reglas de correlatividad
+│   ├── views.js            # Resumen, mapa, grilla y catálogo de optativas
+│   ├── notes.js            # Anotador y planificación por períodos
+│   └── app.js              # Interacciones, importación/exportación e inicio
+├── apple-touch-icon.png    # Icono para dispositivos Apple
+├── icon-192.png            # Icono de aplicación de 192 × 192
+└── icon-512.png            # Icono de aplicación de 512 × 512
+```
 
-- `index.html`: interfaz, estilos, datos del plan y lógica de la aplicación.
-- `manifest.webmanifest`: metadatos para navegadores compatibles con experiencias instalables.
-- `icon-192.png`, `icon-512.png` y `apple-touch-icon.png`: iconos de la aplicación.
+La aplicación está implementada con HTML, CSS y JavaScript nativos. No usa framework ni proceso de construcción. El manifiesto aporta metadatos de instalación; por sí solo no garantiza funcionamiento sin conexión.
 
-La aplicación está implementada con HTML, CSS y JavaScript nativos, sin framework ni proceso de construcción. El manifiesto aporta metadatos de instalación; por sí solo no garantiza funcionamiento sin conexión.
+## Datos del plan
 
-## Estructura de los datos del plan
-
-La lista de materias está declarada en `index.html`. Cada materia usa esta estructura:
+El catálogo principal de materias está en `js/data.js`. Cada materia usa esta estructura:
 
 ```text
 [código, nombre, horas, año, cuatrimestre, [códigos de correlativas]]
 ```
 
-Los estados se guardan con estas claves internas:
+En el mismo archivo se encuentran los estados y notas de ejemplo para la primera carga, el catálogo de optativas y los grupos temáticos de minors. Los estados iniciales solo se aplican cuando el navegador no tiene datos guardados para la aplicación.
 
-| Clave |               Estado              |
-| ----- | --------------------------------- |
-|  `a`  | Aprobada                          |
-|  `f`  | Pendiente de final                |
-|  `c`  | Cursando                          |
-|  `p`  | Pendiente (estado predeterminado) |
+| Clave | Estado |
+| --- | --- |
+| `a` | Aprobada |
+| `f` | Pendiente de final |
+| `c` | Cursando |
+| `p` | Pendiente (predeterminado) |
 
-La disponibilidad se estima a partir de las correlativas que figuran en los datos del proyecto. Algunas materias especiales, como las optativas, la práctica profesional supervisada y el proyecto final, se manejan aparte de esa estimación.
+La disponibilidad se estima a partir de las correlativas registradas. Optativas, práctica profesional supervisada y proyecto final tienen reglas especiales.
 
 ## Mantenimiento
 
-Para actualizar la oferta, los nombres, las horas o las correlatividades, editá las estructuras de datos en `index.html`. Los grupos de minors y la lista de optativas también se definen allí. Al cambiar códigos, revisá las referencias desde correlativas, grupos temáticos, estados iniciales y notas para que sigan apuntando a materias existentes.
+Para actualizar materias, horas, años, cuatrimestres o correlatividades, editá el catálogo `C` en `js/data.js`. En ese archivo también se mantienen el catálogo `OC` y los grupos `MN` de optativas y minors. Si cambiás códigos, revisá sus referencias en correlativas, grupos, estados y planificación para que apunten a materias existentes.
+
+La presentación y las reglas de la aplicación están separadas en `js/state.js`, `js/views.js`, `js/notes.js` y `js/app.js`. `index.html` carga estos módulos en orden de dependencia; conservá ese orden al modificar la lista de scripts.
